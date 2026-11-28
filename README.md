@@ -2,7 +2,7 @@
 
 GitaGPT lets you ask a question in plain language and get back the closest-matching Bhagavad Gita verses, each with its word meanings and a short Gemini-written explanation tied to your question.
 
-Live site: https://gita-gpt.aprameyak.workers.dev
+Live site: https://gitagpt.aprameyakannan.com
 
 ## Example
 
