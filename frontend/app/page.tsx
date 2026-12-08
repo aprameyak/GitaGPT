@@ -1,5 +1,5 @@
 "use client";
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://gitagpt-1.onrender.com";
 
@@ -10,6 +10,51 @@ interface SearchMatch {
   text: string;
   interpretation: string;
   ai_explanation: string;
+}
+
+/** Copy button with "Copied!" feedback and a fallback for restricted Clipboard API contexts. */
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState<boolean>(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  const copy = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Clipboard API can be unavailable (permissions, non-secure context).
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className={`ml-3 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+        copied
+          ? "bg-green-100 text-green-700"
+          : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+      }`}
+    >
+      {copied ? "Copied!" : "Copy"}
+    </button>
+  );
 }
 
 export default function Home() {
@@ -182,7 +227,10 @@ export default function Home() {
 
                     <div className="space-y-4">
                       <div className="p-4 bg-amber-50 rounded-xl border-l-4 border-amber-400">
-                        <h4 className="text-amber-800 font-semibold mb-2">Sanskrit Verse</h4>
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="text-amber-800 font-semibold">Sanskrit Verse</h4>
+                          <CopyButton text={match.text} />
+                        </div>
                         <p className="text-gray-700 text-lg italic leading-relaxed">{match.text}</p>
                       </div>
 
@@ -192,7 +240,10 @@ export default function Home() {
                       </div>
 
                       <div className="p-4 bg-purple-50 rounded-xl border-l-4 border-purple-400">
-                        <h4 className="text-purple-800 font-semibold mb-2">Explanation</h4>
+                        <div className="flex items-center justify-between mb-2">
+                          <h4 className="text-purple-800 font-semibold">Explanation</h4>
+                          <CopyButton text={match.ai_explanation} />
+                        </div>
                         <p className="text-gray-700 leading-relaxed">{match.ai_explanation}</p>
                       </div>
                     </div>
