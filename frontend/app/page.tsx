@@ -62,11 +62,13 @@ export default function Home() {
   const [results, setResults] = useState<SearchMatch[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [searched, setSearched] = useState<boolean>(false);
 
   const sendQuery = async (): Promise<void> => {
-    if (!query.trim()) return;
+    if (!query.trim() || loading) return;
     setLoading(true);
     setError(null);
+    setSearched(true);
     try {
       const response = await fetch(`${API_URL}/search/`, {
         method: "POST",
@@ -91,7 +93,7 @@ export default function Home() {
   };
 
   const handleKeyPress = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && !loading) {
+    if (e.key === "Enter" && !loading && query.trim()) {
       sendQuery();
     }
   };
@@ -272,7 +274,18 @@ export default function Home() {
           </div>
         )}
 
-        {!loading && !error && results.length === 0 && query && (
+        {!loading && !error && !searched && (
+          <div className="text-center py-16">
+            <div className="inline-flex flex-col items-center gap-4 px-8 py-8 bg-white rounded-xl shadow-lg border border-gray-200">
+              <div>
+                <h3 className="text-gray-900 text-xl font-semibold mb-2">Ask a question to begin</h3>
+                <p className="text-gray-600">Type a question, or pick one of the examples above, to see matching verses.</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!loading && !error && searched && results.length === 0 && (
           <div className="text-center py-16">
             <div className="inline-flex flex-col items-center gap-4 px-8 py-8 bg-white rounded-xl shadow-lg border border-gray-200">
               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
