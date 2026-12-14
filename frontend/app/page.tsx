@@ -12,6 +12,11 @@ interface SearchMatch {
   ai_explanation: string;
 }
 
+function relevancePercent(distance: number): number {
+  if (!Number.isFinite(distance)) return 0;
+  return Math.max(0, Math.min(100, Math.round((1 - distance) * 100)));
+}
+
 /** Copy button with "Copied!" feedback and a fallback for restricted Clipboard API contexts. */
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState<boolean>(false);
@@ -240,9 +245,12 @@ export default function Home() {
                       <h3 className="text-2xl font-bold text-gray-900">
                         Chapter {match.chapter}, Verse {match.verse}
                       </h3>
-                      <div className="px-3 py-1 bg-indigo-100 text-indigo-700 text-sm rounded-full font-medium">
-                        Relevance: {Math.round((1 - match.distance) * 100)}%
-                      </div>
+                      <span
+                        className="inline-flex items-center px-3 py-1 bg-indigo-100 text-indigo-800 text-sm rounded-full font-semibold tracking-wide"
+                        aria-label={`Relevance ${relevancePercent(match.distance)} percent`}
+                      >
+                        {relevancePercent(match.distance)}% match
+                      </span>
                     </div>
 
                     <div className="space-y-4">
