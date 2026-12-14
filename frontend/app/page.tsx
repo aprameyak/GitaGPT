@@ -188,15 +188,33 @@ export default function Home() {
         )}
 
         {loading && (
-          <div className="text-center py-16">
-            <div className="inline-flex items-center gap-4 px-8 py-4 bg-white rounded-xl shadow-lg border border-gray-200">
-              <div className="w-8 h-8 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
-              <span className="text-gray-700 text-lg">Searching ancient wisdom...</span>
+          <div className="space-y-8" aria-live="polite" aria-busy="true">
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-4 px-8 py-4 bg-white rounded-xl shadow-lg border border-gray-200">
+                <div className="w-8 h-8 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+                <span className="text-gray-700 text-lg">Searching ancient wisdom...</span>
+              </div>
             </div>
+            {[0, 1, 2].map((slot) => (
+              <div
+                key={slot}
+                className="bg-white rounded-2xl p-8 shadow-lg border border-gray-200 min-h-[18rem]"
+              >
+                <div className="flex items-start gap-6 animate-pulse">
+                  <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                  <div className="flex-1 space-y-4">
+                    <div className="h-7 w-56 bg-gray-200 rounded"></div>
+                    <div className="h-20 bg-gray-100 rounded-xl"></div>
+                    <div className="h-16 bg-gray-100 rounded-xl"></div>
+                    <div className="h-16 bg-gray-100 rounded-xl"></div>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         )}
 
-        {results.length > 0 && (
+        {!loading && results.length > 0 && (
           <div className="space-y-8">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-gray-900 mb-4">Wisdom from the Bhagavad Gita</h2>
