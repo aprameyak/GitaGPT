@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GitaGPT frontend
 
-## Getting Started
+Next.js app for searching Bhagavad Gita verses. It talks to the FastAPI backend in the repo root.
 
-First, run the development server:
+## Local setup
+
+Use Node.js 18 or newer.
 
 ```bash
+cd frontend
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+To run the frontend beside a local backend, start the API from the repo root first:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pip install -r requirements.txt
+python etl.py
+python api.py
+```
 
-## Learn More
+That serves the API at http://localhost:8000. Then start the frontend with the backend URL:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cd frontend
+NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Environment variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`NEXT_PUBLIC_API_URL` is the backend base URL. The search page posts to `${NEXT_PUBLIC_API_URL}/search/`.
 
-## Deploy on Vercel
+If it is unset, the frontend calls the hosted API at `https://gitagpt-1.onrender.com`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Put local values in `frontend/.env.local`, which should stay out of git:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+`next.config.mjs` also rewrites `/api/:path*` to the hosted backend. The search page does not use that rewrite; it calls `NEXT_PUBLIC_API_URL` directly.
+
+## Other commands
+
+```bash
+npm run build
+npm start
+npm run lint
+```
